@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}演员参演电影查询{% endblock %}
+
+{% block content %}
+<section class="card section-header">
+    <div>
+        <h2>演员参演电影查询</h2>
+        <p>按演员姓名查询其参与过的电影，展示角色信息、旁白摘要，并支持每页 20 条分页查看。</p>
+    </div>
+</section>
+
+<section class="card">
+    <form class="toolbar" method="get">
+        <input type="text" name="actor_name" value="{{ actor_name }}" placeholder="请输入演员姓名">
+        <button class="btn" type="submit">查询</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>演员</th>
+                    <th>电影编号</th>
+                    <th>电影名称</th>
+                    <th>发行年份</th>
+                    <th>角色（如有）</th>
+                    <th>旁白摘要（如有）</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in results %}
+                <tr>
+                    <td>{{ row.actor_name }}</td>
+                    <td>{{ row.movie_code }}</td>
+                    <td>{{ row.movie_title }}</td>
+                    <td>{{ row.release_year }}</td>
+                    <td>{{ row.role_names or "无角色记录" }}</td>
+                    <td>{{ row.narration_preview or "无旁白记录" }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">请输入演员姓名后执行查询。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if actor_name and total > 0 %}
+    <div class="pagination">
+        <span>共 {{ total }} 条，每页 {{ page_size }} 条，第 {{ current_page }} / {{ total_pages }} 页</span>
+        <div class="action-row">
+            {% if current_page > 1 %}
+            <a class="btn btn-secondary" href="{{ url_for('query_actor_movies', actor_name=actor_name, page=current_page - 1) }}">上一页</a>
+            {% endif %}
+            {% if current_page < total_pages %}
+            <a class="btn btn-secondary" href="{{ url_for('query_actor_movies', actor_name=actor_name, page=current_page + 1) }}">下一页</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

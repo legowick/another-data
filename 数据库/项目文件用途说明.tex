@@ -1,0 +1,206 @@
+% !TEX program = xelatex
+\documentclass[UTF8,11pt]{ctexart}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+% 等宽路径含中文时避免 Latin Modern Mono 缺字
+\setmonofont{SimSun}[Scale=0.92]
+
+\title{\textbf{电影行业数据库项目：代码与文本文件用途说明}}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+本文档按目录列出工作区内主要源代码与文本类文件的用途，覆盖 SQL、Python、HTML/CSS、Markdown、配置文件及示意图资源。工具缓存目录（如 \texttt{.ruff\_cache/}）不计入交付说明。
+\end{abstract}
+
+\tableofcontents
+\vspace{1em}
+
+\section{项目根目录}
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{路径} & \textbf{用途} \\
+\midrule
+\endhead
+\path{README.md} &
+项目总览：内容清单、目录结构、环境要求、MySQL 兼容性、关键表关系说明、安装与运行方式、默认账号与故障排查等。 \\
+\path{requirements.txt} &
+Python 依赖列表（mysql-connector、Flask、爬虫与图片处理等）。 \\
+\path{run.py} &
+命令行演示程序入口：调用 \path{app/cli.py} 的 \texttt{run()}。 \\
+\path{run_web.py} &
+Flask Web 应用启动入口：\texttt{create\_app()} 后以调试模式运行。 \\
+\path{config.example.ps1} &
+PowerShell 环境变量示例：数据库连接与外部 API/TMDB 等密钥占位，供本地配置参考。 \\
+\bottomrule
+\end{longtable}
+
+\section{\texttt{sql/} 目录}
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{路径} & \textbf{用途} \\
+\midrule
+\endhead
+\path{sql/01_schema.sql} &
+建库建表：主键、外键、检查约束与索引，定义电影行业核心业务表及账户、评分、评论等扩展表。 \\
+\path{sql/02_seed.sql} &
+演示初始化数据（含默认管理员等），配合全量初始化流程使用。 \\
+\path{sql/03_queries.sql} &
+典型查询与演示性 DML 示例；写操作可在事务中执行并最终回滚，便于教学演示。 \\
+\path{sql/03_auth_tables_migration.sql} &
+在\textbf{已有库不删数据}的前提下补齐 \texttt{accounts}、\texttt{movie\_ratings}、\texttt{movie\_reviews} 等认证与互动表，并插入默认管理员（若不存在）。 \\
+\bottomrule
+\end{longtable}
+
+\section{\texttt{app/} 目录（Python 包）}
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{路径} & \textbf{用途} \\
+\midrule
+\endhead
+\path{app/__init__.py} &
+包标识文件，声明 \path{app} 为 Python 包。 \\
+\path{app/config.py} &
+从环境变量读取数据库主机、端口、用户、密码、库名，封装为 \texttt{AppConfig}。 \\
+\path{app/db.py} &
+MySQL 连接工厂、SQL 脚本按语句切分与执行，供初始化及批量执行脚本使用。 \\
+\path{app/services.py} &
+核心业务服务 \texttt{MovieDatabaseService}：初始化库、各类列表查询与分页、仪表盘统计、账户注册登录（密码哈希）、电影/演员/导演/公司/类别/角色/旁白等 CRUD、评分与评论、\texttt{information\_schema} 表结构汇总等。 \\
+\path{app/web.py} &
+Flask 应用工厂：会话与权限装饰器（访客/用户/管理员）、登录注册登出、门户与用户首页、电影详情（评分与评论分页）、管理端 CRUD 与数据采集页、关联查询（按演员/公司/旁白等）等路由。 \\
+\path{app/cli.py} &
+交互式命令行菜单：初始化库、统计与列表、增删改电影与基础实体、绑定关系、各类查询与演示退出。 \\
+\path{app/ingestion.py} &
+外部数据接入：OMDb/TMDB API 与豆瓣页面解析，搜索、详情拉取与字段规范化，供 Web「数据采集」功能调用。 \\
+\path{app/validators.py} &
+输入校验：\texttt{ValidationError}、用户名/密码/评分范围等校验函数，供 Web 与服务层复用。 \\
+\bottomrule
+\end{longtable}
+
+\section{\texttt{app/templates/} 目录（Jinja2 页面）}
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{路径} & \textbf{用途} \\
+\midrule
+\endhead
+\path{app/templates/base.html} &
+全站基础布局：导航、副标题、Flash 消息引用公共样式。 \\
+\path{app/templates/portal.html} &
+未登录门户：入口说明与跳转登录/注册。 \\
+\path{app/templates/login.html} / \path{register.html} &
+登录与注册表单页。 \\
+\path{app/templates/user_home.html} &
+普通用户登录后首页与导航。 \\
+\path{app/templates/dashboard.html} &
+管理员仪表盘：统计、库表结构总览（来自 \texttt{information\_schema}）、初始化数据库等。 \\
+\path{app/templates/movies.html} &
+电影列表、搜索与分页（管理端样式与链接）。 \\
+\path{app/templates/movie_detail.html} &
+电影详情：元数据、均分与星级展示、用户对当前片的评分表单、评论列表与分页。 \\
+\path{app/templates/movie_form.html} &
+电影新增/编辑表单。 \\
+\path{app/templates/actors.html} / \path{directors.html} / \path{companies.html} / \path{genres.html} &
+演员、导演、出品公司、类别等基础实体的列表、分页与（管理员）维护入口。 \\
+\path{app/templates/entity.html} &
+通用实体维护模板：动态表单字段与表格列表，复用于多种简单 CRUD 页面。 \\
+\path{app/templates/ingestion.html} &
+外部电影数据采集与导入的 Web 界面。 \\
+\path{app/templates/query_actor_movies.html} &
+按演员查询参演电影及跳转。 \\
+\path{app/templates/query_company_movies.html} &
+按出品公司查询关联电影。 \\
+\path{app/templates/query_narration_movies.html} &
+按旁白相关情况查询电影（与旁白业务一致的路由页面）。 \\
+\path{app/templates/query_role_movies.html} &
+按角色/饰演关系查询电影列表。 \\
+\bottomrule
+\end{longtable}
+
+\section{\texttt{app/static/} 目录}
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{路径} & \textbf{用途} \\
+\midrule
+\endhead
+\path{app/static/styles.css} &
+站点样式：布局、卡片、表单、表格、分页、星级展示等视觉与响应式规则。 \\
+\bottomrule
+\end{longtable}
+
+\section{\texttt{docs/} 目录}
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{路径} & \textbf{用途} \\
+\midrule
+\endhead
+\path{docs/电影行业数据库设计.md} &
+正式设计文档：需求、业务规则、ER 与范式说明、功能与模块划分。 \\
+\path{docs/项目代码说明.md} &
+代码结构、模块职责与实现思路说明。 \\
+\path{docs/database_tables_visual.html} &
+浏览器中打开的物理表结构一览（表格与可选关系图），与 \path{sql/01_schema.sql} 一致。 \\
+\bottomrule
+\end{longtable}
+
+\section{\texttt{reports/} 目录}
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{路径} & \textbf{用途} \\
+\midrule
+\endhead
+\path{reports/电影行业数据库分析报告.md} &
+项目背景、可行性、需求与设计实现分析类报告。 \\
+\path{reports/电影行业数据库使用说明书.md} &
+面向使用者的环境准备、配置、运行步骤与常见问题。 \\
+\path{reports/电影数据采集方案.md} &
+API/爬虫采集思路、字段映射与扩展建议。 \\
+\bottomrule
+\end{longtable}
+
+\section{\texttt{tools/} 目录}
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{路径} & \textbf{用途} \\
+\midrule
+\endhead
+\path{tools/generate_diagrams.py} &
+辅助脚本：用 Pillow 等生成系统架构图、功能模块图等栅格图，并写出 ER 等 SVG 到 \path{images/}。 \\
+\bottomrule
+\end{longtable}
+
+\section{\texttt{images/} 目录}
+
+\begin{longtable}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{路径} & \textbf{用途} \\
+\midrule
+\endhead
+\path{images/er_diagram.svg} &
+ER 概念结构示意图（矢量图，供文档或演示引用）。 \\
+\path{images/system_architecture.svg} &
+系统分层/组件架构示意图。 \\
+\path{images/function_modules.svg} &
+功能模块划分示意图。 \\
+\bottomrule
+\end{longtable}
+
+\vspace{1em}
+\noindent\textit{生成方式：由项目根目录下 \texttt{项目文件用途说明.tex} 使用 \texttt{xelatex} 编译得到 PDF。}
+
+\end{document}

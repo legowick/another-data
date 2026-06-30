@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>{{ title }}</h2>
+            <p>{{ subtitle }}</p>
+        </div>
+    </div>
+
+    <div class="responsive-grid">
+        <form class="card form-card" method="post">
+            <h3>新增记录</h3>
+            {% for field in form_fields %}
+            <label>
+                {{ field.label }}
+                <input type="{{ field.type }}" name="{{ field.name }}" required>
+            </label>
+            {% endfor %}
+            <button class="btn" type="submit">保存</button>
+        </form>
+
+        <article class="card">
+            <h3>当前数据</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for column in columns %}
+                            <th>{{ column }}</th>
+                            {% endfor %}
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            {% for column in columns %}
+                            <td>{{ item[column] }}</td>
+                            {% endfor %}
+                            <td class="action-row">
+                                <form method="post"
+                                      action="{{ url_for(delete_endpoint, **{id_field: item[id_field]}) }}"
+                                      onsubmit="return confirm('确定删除这条记录吗？');">
+                                    <button class="link-btn danger-text" type="submit">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="{{ columns|length + 1 }}">暂无数据。</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if total > 0 %}
+            <div class="pagination">
+                <span>共 {{ total }} 条，每页 {{ page_size }} 条，第 {{ current_page }} / {{ total_pages }} 页</span>
+                <div class="action-row">
+                    {% if current_page > 1 %}
+                    <a class="btn btn-secondary" href="{{ url_for(list_endpoint, page=current_page - 1) }}">上一页</a>
+                    {% endif %}
+                    {% if current_page < total_pages %}
+                    <a class="btn btn-secondary" href="{{ url_for(list_endpoint, page=current_page + 1) }}">下一页</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </article>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}导演管理与执导电影查看{% endblock %}
+
+{% block content %}
+<section class="card" id="director-management">
+    <div class="section-header">
+        <div>
+            <h2>{% if is_admin %}导演管理{% else %}导演浏览{% endif %}</h2>
+            <p>{% if is_admin %}维护导演基础信息，{% endif %}点击导演姓名可查看其执导过的电影列表。</p>
+        </div>
+    </div>
+
+    <div class="responsive-grid">
+        {% if is_admin %}
+        <form class="card form-card" method="post">
+            <h3>新增导演</h3>
+            <label>
+                导演姓名
+                <input type="text" name="full_name" required>
+            </label>
+            <label>
+                出生日期
+                <input type="date" name="birth_date" required>
+            </label>
+            <button class="btn" type="submit">保存</button>
+        </form>
+        {% endif %}
+
+        <article class="card">
+            <h3>当前导演数据</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>director_id</th>
+                            <th>full_name</th>
+                            <th>birth_date</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.director_id }}</td>
+                            <td>
+                                <a href="{{ url_for('directors', page=current_page, director_id=item.director_id, movies_page=1) }}#director-movies">
+                                    {{ item.full_name }}
+                                </a>
+                            </td>
+                            <td>{{ item.birth_date }}</td>
+                            {% if is_admin %}
+                            <td class="action-row">
+                                <form method="post"
+                                      action="{{ url_for('delete_director', director_id=item.director_id) }}"
+                                      onsubmit="return confirm('确定删除这条记录吗？');">
+                                    <button class="link-btn danger-text" type="submit">删除</button>
+                                </form>
+                            </td>
+                            {% else %}
+                            <td>—</td>
+                            {% endif %}
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4">暂无数据。</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if total > 0 %}
+            <div class="pagination">
+                <span>共 {{ total }} 条，每页 {{ page_size }} 条，第 {{ current_page }} / {{ total_pages }} 页</span>
+                <div class="action-row">
+                    {% if current_page > 1 %}
+                    <a class="btn btn-secondary" href="{{ url_for('directors', page=current_page - 1, director_id=selected_director_id, movies_page=movies_page) }}">上一页</a>
+                    {% endif %}
+                    {% if current_page < total_pages %}
+                    <a class="btn btn-secondary" href="{{ url_for('directors', page=current_page + 1, director_id=selected_director_id, movies_page=movies_page) }}">下一页</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </article>
+    </div>
+</section>
+
+<section class="card" id="director-movies">
+    <div class="section-header">
+        <div>
+            <h3>导演执导电影</h3>
+            <p>
+                {% if selected_director_name %}
+                当前导演：{{ selected_director_name }}
+                {% else %}
+                请在上方点击一个导演姓名查看其执导电影。
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>电影编号</th>
+                    <th>电影名称</th>
+                    <th>发行年份</th>
+                    <th>时长（分钟）</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in directed_movies %}
+                <tr>
+                    <td>{{ row.movie_code }}</td>
+                    <td>
+                        <a href="{{ url_for('movie_detail', movie_code=row.movie_code) }}">
+                            {{ row.movie_title }}
+                        </a>
+                    </td>
+                    <td>{{ row.release_year }}</td>
+                    <td>{{ row.duration_minutes }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">请选择导演后查看电影列表。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if selected_director_id and movies_total > 0 %}
+    <div class="pagination">
+        <span>共 {{ movies_total }} 条，每页 {{ page_size }} 条，第 {{ movies_page }} / {{ movies_total_pages }} 页</span>
+        <div class="action-row">
+            {% if movies_page > 1 %}
+            <a class="btn btn-secondary" href="{{ url_for('directors', page=current_page, director_id=selected_director_id, movies_page=movies_page - 1) }}#director-movies">上一页</a>
+            {% endif %}
+            {% if movies_page < movies_total_pages %}
+            <a class="btn btn-secondary" href="{{ url_for('directors', page=current_page, director_id=selected_director_id, movies_page=movies_page + 1) }}#director-movies">下一页</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+mysql-connector-python
+Pillow
+Flask
+requests
+beautifulsoup4

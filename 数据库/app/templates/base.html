@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}电影行业数据库系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="wrapper header-inner">
+            <div>
+                <h1 class="brand">电影行业数据库系统</h1>
+                <p class="subtitle">
+                    {% if is_admin %}管理员后台{% elif is_user %}电影查询{% else %}请先登录{% endif %}
+                </p>
+            </div>
+            <nav class="nav">
+                {% if is_admin %}
+                <a href="{{ url_for('index') }}">仪表盘</a>
+                <a href="{{ url_for('movies') }}">电影</a>
+                <a href="{{ url_for('actors') }}">演员</a>
+                <a href="{{ url_for('directors') }}">导演</a>
+                <a href="{{ url_for('companies') }}">公司</a>
+                <a href="{{ url_for('genres') }}">类别</a>
+                <a href="{{ url_for('query_role_movies') }}">角色查询</a>
+                <a href="{{ url_for('query_narration_movies') }}">旁白查询</a>
+                <a href="{{ url_for('query_company_movies') }}">公司出品查询</a>
+                <a href="{{ url_for('ingestion') }}">数据采集</a>
+                {% elif is_user %}
+                <a href="{{ url_for('movies') }}">电影</a>
+                <a href="{{ url_for('actors') }}">演员</a>
+                <a href="{{ url_for('directors') }}">导演</a>
+                <a href="{{ url_for('companies') }}">公司</a>
+                <a href="{{ url_for('genres') }}">类别</a>
+                <a href="{{ url_for('query_role_movies') }}">角色查询</a>
+                <a href="{{ url_for('query_narration_movies') }}">旁白查询</a>
+                <a href="{{ url_for('query_company_movies') }}">公司出品查询</a>
+                <a href="{{ url_for('login') }}">切换账号</a>
+                {% else %}
+                <a href="{{ url_for('index') }}">首页</a>
+                <a href="{{ url_for('login') }}">登录</a>
+                <a href="{{ url_for('register') }}">注册</a>
+                {% endif %}
+                {% if is_admin or is_user %}
+                <span class="nav-user">{{ account_username }}</span>
+                <a href="{{ url_for('logout') }}">退出</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrapper page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

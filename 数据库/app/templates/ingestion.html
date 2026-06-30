@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}外部数据采集{% endblock %}
+
+{% block content %}
+<section class="ingestion-hero card">
+    <div class="ingestion-hero-copy">
+        <h2>外部电影数据采集</h2>
+        <p>支持 TMDb、OMDb 和豆瓣爬虫。你可以先搜索，再批量导入本地数据库。</p>
+    </div>
+    <div class="status-grid">
+        {% for item in sources %}
+        <article class="status-card">
+            <strong>{{ item.name }}</strong>
+            <span>{{ item.status }}</span>
+        </article>
+        {% endfor %}
+    </div>
+
+    <form class="toolbar ingestion-search" method="post">
+        <input type="hidden" name="action" value="search">
+        <select name="source">
+            <option value="douban" {% if source == 'douban' %}selected{% endif %}>豆瓣网站爬虫</option>
+            <option value="omdb" {% if source == 'omdb' %}selected{% endif %}>OMDb API</option>
+            <option value="tmdb" {% if source == 'tmdb' %}selected{% endif %}>TMDb API</option>
+        </select>
+        <input type="search" name="query" value="{{ query }}" placeholder="输入电影名称，例如 盗梦空间、流浪地球" required>
+        <button class="btn" type="submit">搜索外部影片</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="section-header">
+        <h3>搜索结果</h3>
+        <p>TMDb 结果支持批量勾选导入，适合一次性补充一批影片。</p>
+    </div>
+    {% if source == 'tmdb' %}
+    <form method="post" class="result-grid result-grid-wide">
+        <input type="hidden" name="action" value="batch_import">
+        <input type="hidden" name="source" value="{{ source }}">
+        <input type="hidden" name="query" value="{{ query }}">
+        <input type="hidden" name="batch_mode" value="1">
+        {% for result in results %}
+        <label class="result-card result-card-list">
+            <input type="checkbox" name="selected_external_id" value="{{ result.external_id }}">
+            <div class="result-poster">
+                {% if result.poster and result.poster != 'N/A' %}
+                <img src="{{ result.poster }}" alt="{{ result.title }}">
+                {% else %}
+                <div class="poster-placeholder">无海报</div>
+                {% endif %}
+            </div>
+            <div class="result-body">
+                <h4>{{ result.title }}</h4>
+                <p>{{ result.release_year }} / {{ result.summary }}</p>
+                <span class="result-source">{{ result.source|upper }}</span>
+            </div>
+        </label>
+        {% else %}
+        <p>请输入电影名称开始检索；若选择 OMDb 或 TMDb，请先配置对应 API Key。</p>
+        {% endfor %}
+        {% if results %}
+        <div class="batch-actions">
+            <button class="btn" type="submit">批量导入选中影片</button>
+        </div>
+        {% endif %}
+    </form>
+    {% else %}
+    <div class="result-grid result-grid-wide">
+        {% for result in results %}
+        <article class="result-card result-card-list">
+            <div class="result-poster">
+                {% if result.poster and result.poster != 'N/A' %}
+                <img src="{{ result.poster }}" alt="{{ result.title }}">
+                {% else %}
+                <div class="poster-placeholder">无海报</div>
+                {% endif %}
+            </div>
+            <div class="result-body">
+                <h4>{{ result.title }}</h4>
+                <p>{{ result.release_year }} / {{ result.summary }}</p>
+                <form method="post">
+                    <input type="hidden" name="action" value="import">
+                    <input type="hidden" name="source" value="{{ result.source }}">
+                    <input type="hidden" name="external_id" value="{{ result.external_id }}">
+                    <button class="btn" type="submit">导入数据库</button>
+                </form>
+            </div>
+        </article>
+        {% else %}
+        <p>请输入电影名称开始检索；若选择 OMDb 或 TMDb，请先配置对应 API Key。</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}公司出品电影查询{% endblock %}
+
+{% block content %}
+<section class="card section-header">
+    <div>
+        <h2>公司出品电影查询</h2>
+        <p>按公司编号或公司名称查询该出品公司已发布的电影列表。</p>
+    </div>
+</section>
+
+<section class="card">
+    <form class="toolbar" method="post">
+        <input type="text" name="company_keyword" value="{{ company_keyword }}" placeholder="请输入公司编号（如 PC001）或公司名称">
+        <button class="btn" type="submit">查询</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>公司编号</th>
+                    <th>公司名称</th>
+                    <th>电影名称</th>
+                    <th>发行年份</th>
+                    <th>时长（分钟）</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in results %}
+                <tr>
+                    <td>{{ row.company_code }}</td>
+                    <td>{{ row.company_name }}</td>
+                    <td>{{ row.title }}</td>
+                    <td>{{ row.release_year }}</td>
+                    <td>{{ row.duration_minutes }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">请输入公司编号或公司名称后执行查询。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

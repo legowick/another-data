@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}登录{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 480px; margin: 0 auto;">
+    <h2>登录</h2>
+    <p>管理员账号将进入<strong>仪表盘</strong>；普通用户将直接进入<strong>电影页面</strong>。</p>
+    <form class="form-grid span-2" method="post" style="grid-template-columns: 1fr;">
+        <input type="hidden" name="next" value="{{ next or '' }}">
+        <label>用户名 <input type="text" name="username" required autocomplete="username"></label>
+        <label>密码 <input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="btn" type="submit">登录</button>
+    </form>
+    <p style="margin-top: 14px;"><a href="{{ url_for('register') }}">没有账号？去注册</a></p>
+</section>
+{% endblock %}

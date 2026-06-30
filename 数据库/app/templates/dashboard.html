@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero card">
+    <div class="dashboard-hero-main">
+        <span class="hero-kicker">课程项目 · 数据库设计展示</span>
+        <h2>电影行业数据库</h2>
+        <p>统一管理电影、导演、演员、公司和类别，并支持参演、出品、角色、旁白与外部数据导入的完整演示。</p>
+        <div class="hero-actions">
+            <a class="btn" href="{{ url_for('movies') }}">进入电影库</a>
+            <a class="btn btn-secondary" href="{{ url_for('ingestion') }}">数据采集</a>
+            <form method="post" action="{{ url_for('initialize_database') }}"
+                onsubmit="return confirm('初始化会重建数据库，确定继续吗？');">
+                <button class="btn btn-danger" type="submit">初始化数据库</button>
+            </form>
+        </div>
+    </div>
+
+    <aside class="dashboard-hero-panel">
+        <div class="dashboard-hero-panel-title">当前概况</div>
+        <div class="hero-stat-list">
+            {% for row in counts[:3] %}
+            <div class="hero-stat">
+                <span class="hero-stat-label">{{ row.item }}</span>
+                <span class="hero-stat-value">{{ row.total }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="hero-note">下方继续展示完整统计、最近电影与数据库结构。</p>
+    </aside>
+</section>
+
+<section class="card dashboard-links">
+    <div class="section-header">
+        <h3>快捷入口</h3>
+        <p>先看常用查询，再进入详情或维护页面。</p>
+    </div>
+    <div class="dashboard-link-grid">
+        <a class="dashboard-link" href="{{ url_for('query_actor_movies') }}">
+            <span class="dashboard-link-title">演员参演</span>
+            <span class="dashboard-link-subtitle">按演员查看电影与角色</span>
+        </a>
+        <a class="dashboard-link" href="{{ url_for('query_company_movies') }}">
+            <span class="dashboard-link-title">公司出品</span>
+            <span class="dashboard-link-subtitle">按公司查看作品列表</span>
+        </a>
+        <a class="dashboard-link" href="{{ url_for('query_role_movies') }}">
+            <span class="dashboard-link-title">角色查询</span>
+            <span class="dashboard-link-subtitle">按角色名反查电影与演员</span>
+        </a>
+    </div>
+</section>
+
+<section class="stats-grid dashboard-stats">
+    {% for row in counts %}
+    <article class="card stat-card dashboard-stat-card">
+        <p class="stat-label">{{ row.item }}</p>
+        <p class="stat-value">{{ row.total }}</p>
+    </article>
+    {% endfor %}
+</section>
+
+<section class="dashboard-columns">
+    <article class="card dashboard-panel">
+        <div class="section-header">
+            <h3>最近电影</h3>
+            <a class="link-btn" href="{{ url_for('movies') }}">查看全部</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>编号</th>
+                        <th>名称</th>
+                        <th>年份</th>
+                        <th>公司</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movie in recent_movies %}
+                    <tr>
+                        <td>{{ movie.movie_code }}</td>
+                        <td><a href="{{ url_for('movie_detail', movie_code=movie.movie_code) }}">{{ movie.title }}</a></td>
+                        <td>{{ movie.release_year }}</td>
+                        <td>{{ movie.production_company }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">暂无电影数据。</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+<section class="card dashboard-panel">
+    <div class="section-header">
+        <div>
+            <h3>数据库结构总览</h3>
+            <p>按实体表与关联表展开，便于直接对应设计文档和 ER 图。</p>
+        </div>
+    </div>
+
+    {% for table in schema_tables %}
+    <article class="schema-block dashboard-schema-block">
+        <div class="schema-head">
+            <div>
+                <h4>{{ table.table_name }}</h4>
+                <p class="schema-meta">表注释：{{ table.table_comment }}</p>
+            </div>
+            <span class="schema-pill">{{ table.columns|length }} 个字段</span>
+        </div>
+        <div class="table-wrap">
+            <table class="schema-table">
+                <thead>
+                    <tr>
+                        <th>列名</th>
+                        <th>类型</th>
+                        <th>NULL</th>
+                        <th>键 / 约束 / 索引</th>
+                        <th>列注释（SQL）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for col in table.columns %}
+                    <tr>
+                        <td><code>{{ col.column_name }}</code></td>
+                        <td><code>{{ col.column_type }}{% if col.extra %} {{ col.extra|upper }}{% endif %}</code></td>
+                        <td>{{ col.is_nullable }}</td>
+                        <td>{{ col.key_summary }}</td>
+                        <td>{{ col.column_comment }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">该表暂无字段信息。</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+    {% else %}
+    <p>暂无数据库结构信息。</p>
+    {% endfor %}
+</section>
+{% endblock %}

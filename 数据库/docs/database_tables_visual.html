@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>movie_industry_db — 物理表结构一览</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #fff;
+      --border: #d0d7de;
+      --text: #24292f;
+      --muted: #57606a;
+      --accent: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      margin: 0;
+      padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+      max-width: 72rem;
+      margin-inline: auto;
+    }
+    h1 { font-size: 1.75rem; margin-top: 0; }
+    h2 {
+      font-size: 1.25rem;
+      margin-top: 2.25rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--accent);
+    }
+    .subtitle { color: var(--muted); margin-top: -0.5rem; }
+    nav.toc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+    nav.toc h2 { margin-top: 0; border: none; font-size: 1.1rem; }
+    nav.toc ul { margin: 0.5rem 0 0; padding-left: 1.25rem; }
+    nav.toc a { color: var(--accent); text-decoration: none; }
+    nav.toc a:hover { text-decoration: underline; }
+    .table-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0.35rem 0 0.75rem;
+    }
+    table.schema {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    table.schema th,
+    table.schema td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.schema thead th {
+      background: #eaeef2;
+      font-weight: 600;
+    }
+    table.schema code { font-size: 0.85em; }
+    .mermaid-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1.5rem 0;
+      overflow-x: auto;
+    }
+    .mermaid-wrap h2 { margin-top: 0; border: none; font-size: 1.1rem; }
+    .mermaid-hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; }
+  </style>
+</head>
+<body>
+  <h1>movie_industry_db — 物理表结构一览</h1>
+  <p class="subtitle">来源：<code>sql/01_schema.sql</code>（MySQL，InnoDB）。下列为全部 <strong>9</strong> 张基表及其列、可推断的空值性、键与约束说明。</p>
+
+  <nav class="toc" aria-label="目录">
+    <h2>目录</h2>
+    <ul>
+      <li><a href="#er-overview">关系概览（Mermaid）</a></li>
+      <li><a href="#table-production_companies">production_companies</a> — 出品公司表</li>
+      <li><a href="#table-actors">actors</a> — 演员表</li>
+      <li><a href="#table-directors">directors</a> — 导演表</li>
+      <li><a href="#table-genres">genres</a> — 电影类别表</li>
+      <li><a href="#table-movies">movies</a> — 电影表</li>
+      <li><a href="#table-movie_genres">movie_genres</a> — 电影与类别关联表</li>
+      <li><a href="#table-movie_directors">movie_directors</a> — 电影与导演关联表</li>
+      <li><a href="#table-roles">roles</a> — 角色表</li>
+      <li><a href="#table-narrations">narrations</a> — 旁白表</li>
+    </ul>
+  </nav>
+
+  <section id="er-overview" class="mermaid-wrap">
+    <h2>关系概览（Mermaid <code>erDiagram</code>）</h2>
+    <pre class="mermaid">erDiagram
+    production_companies ||--o{ movies : "company_id"
+    movies ||--o{ movie_genres : "movie_id"
+    genres ||--o{ movie_genres : "genre_id"
+    movies ||--o{ movie_directors : "movie_id"
+    directors ||--o{ movie_directors : "director_id"
+    movies ||--o{ roles : "movie_id"
+    actors ||--o{ roles : "actor_id"
+    movies ||--o{ narrations : "movie_id"
+    actors ||--o{ narrations : "actor_id"
+    </pre>
+    <p class="mermaid-hint">下图需联网加载 Mermaid 脚本后自动渲染；若未渲染，可直接阅读下方各表 HTML 表格（不依赖脚本）。</p>
+  </section>
+
+  <h2 id="table-production_companies"><code>production_companies</code></h2>
+  <p class="table-meta">表注释：出品公司表 · <code>ENGINE=InnoDB</code></p>
+  <table class="schema">
+    <thead>
+      <tr><th>列名</th><th>类型</th><th>NULL</th><th>键 / 约束 / 索引</th><th>列注释（SQL）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>company_id</code></td><td><code>BIGINT UNSIGNED</code> <code>AUTO_INCREMENT</code></td><td>NOT NULL</td><td><strong>PRIMARY KEY</strong></td><td>公司主键</td></tr>
+      <tr><td><code>company_code</code></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td><td><strong>UNIQUE</strong> <code>uk_company_code</code></td><td>公司业务编号</td></tr>
+      <tr><td><code>name</code></td><td><code>VARCHAR(100)</code></td><td>NOT NULL</td><td><strong>UNIQUE</strong> <code>uk_company_name</code></td><td>公司名称</td></tr>
+      <tr><td><code>city</code></td><td><code>VARCHAR(100)</code></td><td>NOT NULL</td><td>KEY <code>idx_company_city</code></td><td>所在城市</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="table-actors"><code>actors</code></h2>
+  <p class="table-meta">表注释：演员表 · <code>ENGINE=InnoDB</code></p>
+  <table class="schema">
+    <thead>
+      <tr><th>列名</th><th>类型</th><th>NULL</th><th>键 / 约束 / 索引</th><th>列注释（SQL）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>actor_id</code></td><td><code>BIGINT UNSIGNED</code> <code>AUTO_INCREMENT</code></td><td>NOT NULL</td><td><strong>PRIMARY KEY</strong></td><td>演员主键</td></tr>
+      <tr><td><code>full_name</code></td><td><code>VARCHAR(100)</code></td><td>NOT NULL</td><td><strong>UNIQUE</strong> <code>uk_actor_identity</code> (<code>full_name</code>, <code>birth_date</code>) · KEY <code>idx_actor_name</code> (<code>full_name</code>)</td><td>演员姓名</td></tr>
+      <tr><td><code>birth_date</code></td><td><code>DATE</code></td><td>NOT NULL</td><td>同上复合唯一键</td><td>出生日期</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="table-directors"><code>directors</code></h2>
+  <p class="table-meta">表注释：导演表 · <code>ENGINE=InnoDB</code></p>
+  <table class="schema">
+    <thead>
+      <tr><th>列名</th><th>类型</th><th>NULL</th><th>键 / 约束 / 索引</th><th>列注释（SQL）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>director_id</code></td><td><code>BIGINT UNSIGNED</code> <code>AUTO_INCREMENT</code></td><td>NOT NULL</td><td><strong>PRIMARY KEY</strong></td><td>导演主键</td></tr>
+      <tr><td><code>full_name</code></td><td><code>VARCHAR(100)</code></td><td>NOT NULL</td><td><strong>UNIQUE</strong> <code>uk_director_identity</code> (<code>full_name</code>, <code>birth_date</code>) · KEY <code>idx_director_name</code> (<code>full_name</code>)</td><td>导演姓名</td></tr>
+      <tr><td><code>birth_date</code></td><td><code>DATE</code></td><td>NOT NULL</td><td>同上复合唯一键</td><td>出生日期</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="table-genres"><code>genres</code></h2>
+  <p class="table-meta">表注释：电影类别表 · <code>ENGINE=InnoDB</code></p>
+  <table class="schema">
+    <thead>
+      <tr><th>列名</th><th>类型</th><th>NULL</th><th>键 / 约束 / 索引</th><th>列注释（SQL）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>genre_id</code></td><td><code>INT UNSIGNED</code> <code>AUTO_INCREMENT</code></td><td>NOT NULL</td><td><strong>PRIMARY KEY</strong></td><td>类别主键</td></tr>
+      <tr><td><code>genre_name</code></td><td><code>VARCHAR(50)</code></td><td>NOT NULL</td><td><strong>UNIQUE</strong> <code>uk_genre_name</code></td><td>类别名称</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="table-movies"><code>movies</code></h2>
+  <p class="table-meta">表注释：电影表 · <code>ENGINE=InnoDB</code></p>
+  <table class="schema">
+    <thead>
+      <tr><th>列名</th><th>类型</th><th>NULL</th><th>键 / 约束 / 索引</th><th>列注释（SQL）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>movie_id</code></td><td><code>BIGINT UNSIGNED</code> <code>AUTO_INCREMENT</code></td><td>NOT NULL</td><td><strong>PRIMARY KEY</strong></td><td>电影主键</td></tr>
+      <tr><td><code>movie_code</code></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td><td><strong>UNIQUE</strong> <code>uk_movie_code</code></td><td>电影业务编号</td></tr>
+      <tr><td><code>title</code></td><td><code>VARCHAR(200)</code></td><td>NOT NULL</td><td>KEY <code>idx_movie_title</code></td><td>电影名称</td></tr>
+      <tr><td><code>release_year</code></td><td><code>SMALLINT UNSIGNED</code></td><td>NOT NULL</td><td>KEY <code>idx_movie_release_year</code> · <strong>CHECK</strong> <code>chk_movie_release_year</code>：<code>release_year BETWEEN 1888 AND 2100</code></td><td>发行年份</td></tr>
+      <tr><td><code>duration_minutes</code></td><td><code>SMALLINT UNSIGNED</code></td><td>NOT NULL</td><td><strong>CHECK</strong> <code>chk_movie_duration</code>：<code>duration_minutes BETWEEN 1 AND 600</code></td><td>时长（分钟）</td></tr>
+      <tr><td><code>production_company_id</code></td><td><code>BIGINT UNSIGNED</code></td><td>NOT NULL</td><td>KEY <code>idx_movie_company</code> · <strong>FOREIGN KEY</strong> <code>fk_movies_company</code> → <code>production_companies(company_id)</code> <code>ON UPDATE CASCADE</code> <code>ON DELETE RESTRICT</code></td><td>出品公司外键</td></tr>
+      <tr><td><code>synopsis</code></td><td><code>TEXT</code></td><td>NULL（显式）</td><td>—</td><td>情节概要</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="table-movie_genres"><code>movie_genres</code></h2>
+  <p class="table-meta">表注释：电影与类别关联表 · <code>ENGINE=InnoDB</code></p>
+  <table class="schema">
+    <thead>
+      <tr><th>列名</th><th>类型</th><th>NULL</th><th>键 / 约束 / 索引</th><th>列注释（SQL）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>movie_id</code></td><td><code>BIGINT UNSIGNED</code></td><td>NOT NULL</td><td><strong>PRIMARY KEY</strong> (<code>movie_id</code>, <code>genre_id</code>) · <strong>FOREIGN KEY</strong> <code>fk_movie_genres_movie</code> → <code>movies(movie_id)</code> <code>ON UPDATE CASCADE</code> <code>ON DELETE CASCADE</code></td><td>电影外键</td></tr>
+      <tr><td><code>genre_id</code></td><td><code>INT UNSIGNED</code></td><td>NOT NULL</td><td>复合主键之一 · KEY <code>idx_movie_genres_genre</code> · <strong>FOREIGN KEY</strong> <code>fk_movie_genres_genre</code> → <code>genres(genre_id)</code> <code>ON UPDATE CASCADE</code> <code>ON DELETE RESTRICT</code></td><td>类别外键</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="table-movie_directors"><code>movie_directors</code></h2>
+  <p class="table-meta">表注释：电影与导演关联表 · <code>ENGINE=InnoDB</code></p>
+  <table class="schema">
+    <thead>
+      <tr><th>列名</th><th>类型</th><th>NULL</th><th>键 / 约束 / 索引</th><th>列注释（SQL）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>movie_id</code></td><td><code>BIGINT UNSIGNED</code></td><td>NOT NULL</td><td><strong>PRIMARY KEY</strong> (<code>movie_id</code>, <code>director_id</code>) · <strong>FOREIGN KEY</strong> <code>fk_movie_directors_movie</code> → <code>movies(movie_id)</code> <code>ON UPDATE CASCADE</code> <code>ON DELETE CASCADE</code></td><td>电影外键</td></tr>
+      <tr><td><code>director_id</code></td><td><code>BIGINT UNSIGNED</code></td><td>NOT NULL</td><td>复合主键之一 · KEY <code>idx_movie_directors_director</code> · <strong>FOREIGN KEY</strong> <code>fk_movie_directors_director</code> → <code>directors(director_id)</code> <code>ON UPDATE CASCADE</code> <code>ON DELETE RESTRICT</code></td><td>导演外键</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="table-roles"><code>roles</code></h2>
+  <p class="table-meta">表注释：角色表 · <code>ENGINE=InnoDB</code></p>
+  <table class="schema">
+    <thead>
+      <tr><th>列名</th><th>类型</th><th>NULL</th><th>键 / 约束 / 索引</th><th>列注释（SQL）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>role_id</code></td><td><code>BIGINT UNSIGNED</code> <code>AUTO_INCREMENT</code></td><td>NOT NULL</td><td><strong>PRIMARY KEY</strong></td><td>角色主键</td></tr>
+      <tr><td><code>movie_id</code></td><td><code>BIGINT UNSIGNED</code></td><td>NOT NULL</td><td><strong>FOREIGN KEY</strong> <code>fk_roles_movie</code> → <code>movies(movie_id)</code> <code>ON UPDATE CASCADE</code> <code>ON DELETE CASCADE</code> · <strong>UNIQUE</strong> <code>uk_role_movie_name</code> (<code>movie_id</code>, <code>role_name</code>) · <strong>UNIQUE</strong> <code>uk_role_movie_actor_name</code> (<code>movie_id</code>, <code>actor_id</code>, <code>role_name</code>)</td><td>电影外键</td></tr>
+      <tr><td><code>actor_id</code></td><td><code>BIGINT UNSIGNED</code></td><td>NOT NULL</td><td><strong>FOREIGN KEY</strong> <code>fk_roles_actor</code> → <code>actors(actor_id)</code> <code>ON UPDATE CASCADE</code> <code>ON DELETE RESTRICT</code> · KEY <code>idx_roles_actor_movie</code> (<code>actor_id</code>, <code>movie_id</code>) · 参与上述复合唯一键</td><td>演员外键</td></tr>
+      <tr><td><code>role_name</code></td><td><code>VARCHAR(100)</code></td><td>NOT NULL</td><td>参与 <code>uk_role_movie_name</code>、<code>uk_role_movie_actor_name</code></td><td>角色名称</td></tr>
+      <tr><td><code>billing_order</code></td><td><code>SMALLINT UNSIGNED</code></td><td>NULL（显式）</td><td><strong>CHECK</strong> <code>chk_roles_billing_order</code>：<code>billing_order IS NULL OR billing_order BETWEEN 1 AND 50</code></td><td>演员署名顺序</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="table-narrations"><code>narrations</code></h2>
+  <p class="table-meta">表注释：旁白表 · <code>ENGINE=InnoDB</code></p>
+  <table class="schema">
+    <thead>
+      <tr><th>列名</th><th>类型</th><th>NULL</th><th>键 / 约束 / 索引</th><th>列注释（SQL）</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>narration_id</code></td><td><code>BIGINT UNSIGNED</code> <code>AUTO_INCREMENT</code></td><td>NOT NULL</td><td><strong>PRIMARY KEY</strong></td><td>旁白主键</td></tr>
+      <tr><td><code>movie_id</code></td><td><code>BIGINT UNSIGNED</code></td><td>NOT NULL</td><td><strong>FOREIGN KEY</strong> <code>fk_narrations_movie</code> → <code>movies(movie_id)</code> <code>ON UPDATE CASCADE</code> <code>ON DELETE CASCADE</code> · <strong>UNIQUE</strong> <code>uk_narration_movie_sequence</code> (<code>movie_id</code>, <code>sequence_no</code>)</td><td>电影外键</td></tr>
+      <tr><td><code>actor_id</code></td><td><code>BIGINT UNSIGNED</code></td><td>NOT NULL</td><td><strong>FOREIGN KEY</strong> <code>fk_narrations_actor</code> → <code>actors(actor_id)</code> <code>ON UPDATE CASCADE</code> <code>ON DELETE RESTRICT</code> · KEY <code>idx_narrations_actor</code></td><td>演员外键</td></tr>
+      <tr><td><code>sequence_no</code></td><td><code>SMALLINT UNSIGNED</code></td><td>NOT NULL</td><td>复合唯一键之一 · <strong>CHECK</strong> <code>chk_narration_sequence</code>：<code>sequence_no BETWEEN 1 AND 99</code></td><td>旁白顺序</td></tr>
+      <tr><td><code>content</code></td><td><code>TEXT</code></td><td>NOT NULL</td><td>—</td><td>旁白内容</td></tr>
+    </tbody>
+  </table>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+  </script>
+</body>
+</html>

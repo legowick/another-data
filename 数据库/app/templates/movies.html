@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}电影浏览{% endblock %}
+
+{% block content %}
+<section class="movie-hero card">
+    <div>
+        <h2>{% if is_admin %}电影管理{% else %}电影浏览{% endif %}</h2>
+        <p>海报直接进入详情页，列表优先展示封面和关键信息。</p>
+    </div>
+    {% if is_admin %}
+    <a class="btn" href="{{ url_for('new_movie') }}">新增电影</a>
+    {% endif %}
+</section>
+
+<section class="card">
+    <form class="toolbar" method="get">
+        <input type="search" name="q" value="{{ query }}" placeholder="按电影名或编号搜索">
+        <button class="btn" type="submit">搜索</button>
+        {% if query %}
+        <a class="btn btn-secondary" href="{{ url_for('movies') }}">清空</a>
+        {% endif %}
+    </form>
+
+    <div class="movie-grid">
+        {% for movie in movies %}
+        <a class="movie-card movie-card-link" href="{{ url_for('movie_detail', movie_code=movie.movie_code) }}">
+            <div class="movie-poster">
+                {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                {% else %}
+                <div class="movie-poster-fallback">{{ movie.title[:1] }}</div>
+                {% endif %}
+            </div>
+            <div class="movie-card-body">
+                <h3>{{ movie.title }}</h3>
+                <p>{{ movie.release_year }} · {{ movie.duration_minutes }} 分钟</p>
+                <p class="movie-company">{{ movie.production_company }}</p>
+            </div>
+        </a>
+        {% else %}
+        <p>暂无匹配电影。</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

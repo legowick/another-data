@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}新增电影{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>新增电影</h2>
+    <p>先维护公司、导演和类别字典，再在这里一次性创建电影并绑定关系。</p>
+
+    <form class="form-grid" method="post">
+        <label>
+            电影编号
+            <input type="text" name="movie_code" required>
+        </label>
+        <label>
+            电影名称
+            <input type="text" name="title" required>
+        </label>
+        <label>
+            发行年份
+            <input type="number" name="release_year" min="1888" max="2100" required>
+        </label>
+        <label>
+            时长（分钟）
+            <input type="number" name="duration_minutes" min="1" max="600" required>
+        </label>
+        <label class="span-2">
+            出品公司
+            <select name="company_code" required>
+                <option value="">请选择出品公司</option>
+                {% for company in companies %}
+                <option value="{{ company.company_code }}">{{ company.company_code }} - {{ company.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="span-2">
+            情节概要
+            <textarea name="synopsis" rows="4" placeholder="输入影片简介"></textarea>
+        </label>
+        <label class="span-2">
+            海报地址
+            <input type="url" name="poster_url" placeholder="可留空，TMDb 导入时会自动带入">
+        </label>
+
+        <div class="span-2">
+            <h3>电影类别</h3>
+            <div class="checkbox-grid">
+                {% for genre in genres %}
+                <label class="checkbox-chip">
+                    <input type="checkbox" name="genres" value="{{ genre.genre_name }}">
+                    <span>{{ genre.genre_name }}</span>
+                </label>
+                {% else %}
+                <p>请先在类别管理中新增类别。</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="span-2">
+            <h3>导演绑定</h3>
+            <div class="checkbox-grid">
+                {% for director in directors %}
+                <label class="checkbox-chip">
+                    <input type="checkbox" name="directors" value="{{ director.full_name }}">
+                    <span>{{ director.full_name }}</span>
+                </label>
+                {% else %}
+                <p>请先在导演管理中新增导演。</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-actions span-2">
+            <button class="btn" type="submit">保存电影</button>
+            <a class="btn btn-secondary" href="{{ url_for('movies') }}">返回列表</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

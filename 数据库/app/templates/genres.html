@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}类别管理与分类电影查看{% endblock %}
+
+{% block content %}
+<section class="card" id="genre-management">
+    <div class="section-header">
+        <div>
+            <h2>{% if is_admin %}类别管理{% else %}电影类别浏览{% endif %}</h2>
+            <p>{% if is_admin %}维护电影类别字典，{% endif %}点击类别名称可查看该类别下的电影列表。</p>
+        </div>
+    </div>
+
+    <div class="responsive-grid">
+        {% if is_admin %}
+        <form class="card form-card" method="post">
+            <h3>新增类别</h3>
+            <label>
+                类别名称
+                <input type="text" name="genre_name" required>
+            </label>
+            <button class="btn" type="submit">保存</button>
+        </form>
+        {% endif %}
+
+        <article class="card">
+            <h3>当前类别数据</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>genre_id</th>
+                            <th>genre_name</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.genre_id }}</td>
+                            <td>
+                                <a href="{{ url_for('genres', page=current_page, genre_id=item.genre_id, movies_page=1) }}#genre-movies">
+                                    {{ item.genre_name }}
+                                </a>
+                            </td>
+                            {% if is_admin %}
+                            <td class="action-row">
+                                <form method="post"
+                                      action="{{ url_for('delete_genre', genre_id=item.genre_id) }}"
+                                      onsubmit="return confirm('确定删除这条记录吗？');">
+                                    <button class="link-btn danger-text" type="submit">删除</button>
+                                </form>
+                            </td>
+                            {% else %}
+                            <td>—</td>
+                            {% endif %}
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3">暂无数据。</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if total > 0 %}
+            <div class="pagination">
+                <span>共 {{ total }} 条，每页 {{ page_size }} 条，第 {{ current_page }} / {{ total_pages }} 页</span>
+                <div class="action-row">
+                    {% if current_page > 1 %}
+                    <a class="btn btn-secondary" href="{{ url_for('genres', page=current_page - 1, genre_id=selected_genre_id, movies_page=movies_page) }}">上一页</a>
+                    {% endif %}
+                    {% if current_page < total_pages %}
+                    <a class="btn btn-secondary" href="{{ url_for('genres', page=current_page + 1, genre_id=selected_genre_id, movies_page=movies_page) }}">下一页</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </article>
+    </div>
+</section>
+
+<section class="card" id="genre-movies">
+    <div class="section-header">
+        <div>
+            <h3>类别下的电影</h3>
+            <p>
+                {% if selected_genre_name %}
+                当前类别：{{ selected_genre_name }}
+                {% else %}
+                请在上方点击一个类别名称查看电影列表。
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>电影编号</th>
+                    <th>电影名称</th>
+                    <th>发行年份</th>
+                    <th>时长（分钟）</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in genre_movies %}
+                <tr>
+                    <td>{{ row.movie_code }}</td>
+                    <td>
+                        <a href="{{ url_for('movie_detail', movie_code=row.movie_code) }}">
+                            {{ row.movie_title }}
+                        </a>
+                    </td>
+                    <td>{{ row.release_year }}</td>
+                    <td>{{ row.duration_minutes }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">请选择类别后查看电影列表。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if selected_genre_id and movies_total > 0 %}
+    <div class="pagination">
+        <span>共 {{ movies_total }} 条，每页 {{ page_size }} 条，第 {{ movies_page }} / {{ movies_total_pages }} 页</span>
+        <div class="action-row">
+            {% if movies_page > 1 %}
+            <a class="btn btn-secondary" href="{{ url_for('genres', page=current_page, genre_id=selected_genre_id, movies_page=movies_page - 1) }}#genre-movies">上一页</a>
+            {% endif %}
+            {% if movies_page < movies_total_pages %}
+            <a class="btn btn-secondary" href="{{ url_for('genres', page=current_page, genre_id=selected_genre_id, movies_page=movies_page + 1) }}#genre-movies">下一页</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

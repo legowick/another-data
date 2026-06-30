@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect width="1200" height="760" fill="white"/>
+<style>
+text { font-family: Arial, sans-serif; font-size: 16px; fill: #111827; }
+.title { font-size: 20px; font-weight: bold; }
+.box { fill: #ffffff; stroke: #111827; stroke-width: 2; rx: 12; ry: 12; }
+.head { fill: #fde68a; stroke: #111827; stroke-width: 2; }
+.line { stroke: #111827; stroke-width: 2; fill: none; }
+</style>
+<text x="40" y="40" class="title">系统功能模块图</text>
+
+<rect x="440" y="70" width="300" height="90" class="box"/>
+<rect x="440" y="70" width="300" height="30" class="head"/>
+<text x="455" y="90">电影行业数据库系统</text>
+<text x="455" y="120">数据库 + CLI 演示程序</text>
+
+<rect x="80" y="250" width="220" height="160" class="box"/>
+<rect x="80" y="250" width="220" height="30" class="head"/>
+<text x="94" y="270">数据基础模块</text>
+<text x="94" y="302">演员管理</text>
+<text x="94" y="326">导演管理</text>
+<text x="94" y="350">出品公司管理</text>
+<text x="94" y="374">类别管理</text>
+
+<rect x="350" y="250" width="220" height="160" class="box"/>
+<rect x="350" y="250" width="220" height="30" class="head"/>
+<text x="364" y="270">电影业务模块</text>
+<text x="364" y="302">电影新增</text>
+<text x="364" y="326">电影修改</text>
+<text x="364" y="350">电影删除</text>
+<text x="364" y="374">电影查询</text>
+
+<rect x="620" y="250" width="220" height="160" class="box"/>
+<rect x="620" y="250" width="220" height="30" class="head"/>
+<text x="634" y="270">关系维护模块</text>
+<text x="634" y="302">绑定类别</text>
+<text x="634" y="326">绑定导演</text>
+<text x="634" y="350">维护角色</text>
+<text x="634" y="374">维护旁白</text>
+
+<rect x="890" y="250" width="220" height="160" class="box"/>
+<rect x="890" y="250" width="220" height="30" class="head"/>
+<text x="904" y="270">综合查询模块</text>
+<text x="904" y="302">电影详情</text>
+<text x="904" y="326">演员参演情况</text>
+<text x="904" y="350">导演影片列表</text>
+<text x="904" y="374">公司与类别查询</text>
+
+<rect x="440" y="520" width="300" height="140" class="box"/>
+<rect x="440" y="520" width="300" height="30" class="head"/>
+<text x="454" y="540">交付物输出模块</text>
+<text x="454" y="572">分析报告与设计文档</text>
+<text x="454" y="596">使用说明书</text>
+<text x="454" y="620">ER图 / 架构图 / 模块图</text>
+
+<line x1="590" y1="160" x2="190" y2="250" class="line"/>
+<line x1="590" y1="160" x2="460" y2="250" class="line"/>
+<line x1="590" y1="160" x2="730" y2="250" class="line"/>
+<line x1="590" y1="160" x2="1000" y2="250" class="line"/>
+<line x1="190" y1="410" x2="590" y2="520" class="line"/>
+<line x1="460" y1="410" x2="590" y2="520" class="line"/>
+<line x1="730" y1="410" x2="590" y2="520" class="line"/>
+<line x1="1000" y1="410" x2="590" y2="520" class="line"/>
+</svg>

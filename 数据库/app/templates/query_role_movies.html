@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}角色电影演员查询{% endblock %}
+
+{% block content %}
+<section class="card section-header">
+    <div>
+        <h2>按角色名查询电影/演员</h2>
+        <p>输入角色名关键词，查看该角色出现在什么电影中，以及由哪些演员饰演。</p>
+    </div>
+</section>
+
+<section class="card">
+    <form class="toolbar" method="get">
+        <input type="text" name="role_keyword" value="{{ role_keyword }}" placeholder="请输入角色名关键词，例如：福尔摩斯">
+        <button class="btn" type="submit">查询</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>角色名</th>
+                    <th>电影编号</th>
+                    <th>电影名称</th>
+                    <th>发行年份</th>
+                    <th>演员ID</th>
+                    <th>演员</th>
+                    <th>番位</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in results %}
+                <tr>
+                    <td>{{ row.role_name }}</td>
+                    <td>{{ row.movie_code }}</td>
+                    <td>{{ row.movie_title }}</td>
+                    <td>{{ row.release_year }}</td>
+                    <td>{{ row.actor_id }}</td>
+                    <td>{{ row.actor_name }}</td>
+                    <td>{{ row.billing_order }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">请输入角色名后执行查询。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if role_keyword and total > 0 %}
+    <div class="pagination">
+        <span>共 {{ total }} 条，每页 {{ page_size }} 条，第 {{ current_page }} / {{ total_pages }} 页</span>
+        <div class="action-row">
+            {% if current_page > 1 %}
+            <a class="btn btn-secondary" href="{{ url_for('query_role_movies', role_keyword=role_keyword, page=current_page - 1) }}">上一页</a>
+            {% endif %}
+            {% if current_page < total_pages %}
+            <a class="btn btn-secondary" href="{{ url_for('query_role_movies', role_keyword=role_keyword, page=current_page + 1) }}">下一页</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

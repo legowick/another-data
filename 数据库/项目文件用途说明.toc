@@ -1,0 +1,9 @@
+\contentsline {section}{\numberline {1}项目根目录}{1}{section.1}%
+\contentsline {section}{\numberline {2}\texttt {sql/} 目录}{2}{section.2}%
+\contentsline {section}{\numberline {3}\texttt {app/} 目录（Python 包）}{2}{section.3}%
+\contentsline {section}{\numberline {4}\texttt {app/templates/} 目录（Jinja2 页面）}{3}{section.4}%
+\contentsline {section}{\numberline {5}\texttt {app/static/} 目录}{3}{section.5}%
+\contentsline {section}{\numberline {6}\texttt {docs/} 目录}{4}{section.6}%
+\contentsline {section}{\numberline {7}\texttt {reports/} 目录}{4}{section.7}%
+\contentsline {section}{\numberline {8}\texttt {tools/} 目录}{4}{section.8}%
+\contentsline {section}{\numberline {9}\texttt {images/} 目录}{4}{section.9}%

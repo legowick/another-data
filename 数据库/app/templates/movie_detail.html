@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}电影详情{% endblock %}
+
+{% block content %}
+<section class="movie-detail-hero card">
+    <div class="movie-detail-cover">
+        {% if detail.movie.poster_url %}
+        <img src="{{ detail.movie.poster_url }}" alt="{{ detail.movie.title }}">
+        {% else %}
+        <div class="movie-poster-fallback movie-poster-fallback-large">{{ detail.movie.title[:1] }}</div>
+        {% endif %}
+    </div>
+    <div class="movie-detail-main">
+        <div class="section-header">
+            <div>
+                <h2>{{ detail.movie.title }}</h2>
+                <p>{{ detail.movie.movie_code }} / {{ detail.movie.release_year }} / {{ detail.movie.duration_minutes }} 分钟</p>
+            </div>
+            <a class="btn btn-secondary" href="{{ url_for('movies') }}">返回电影列表</a>
+        </div>
+
+        <div id="rating-section" class="rating-summary">
+            {% if avg_rating is not none %}
+            <p class="rating-score-line">
+                <span class="rating-number">{{ "%.1f"|format(avg_rating) }}</span> 分
+                <span class="rating-count-inline">（{{ rating_count }} 人评分）</span>
+            </p>
+            <div class="star-row" aria-label="平均星级">
+                {% for i in range(1, 6) %}
+                    {% if i <= full_stars %}
+                        <span class="star star-full" aria-hidden="true">★</span>
+                    {% elif i == full_stars + 1 and partial_star_pct > 0 %}
+                        <span class="star-slot" aria-hidden="true">
+                            <span class="star star-gray">★</span>
+                            <span class="star star-fill-partial" style="width: {{ partial_star_pct }}%;">★</span>
+                        </span>
+                    {% else %}
+                        <span class="star star-gray" aria-hidden="true">★</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="rating-empty">暂无评分</p>
+            <div class="star-row" aria-hidden="true">
+                {% for i in range(1, 6) %}
+                <span class="star star-gray">★</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if is_user %}
+            <form class="rating-form toolbar" method="post" action="{{ url_for('rate_movie', movie_code=detail.movie.movie_code) }}" style="margin-top: 14px; flex-wrap: wrap;">
+                <label>
+                    我的评分：0-5，支持 0.5 步长
+                    <input type="number" name="score" min="0" max="5" step="0.5" value="{% if user_score is not none %}{{ user_score }}{% endif %}" required>
+                </label>
+                <button class="btn" type="submit">{% if user_score is not none %}更新评分{% else %}提交评分{% endif %}</button>
+            </form>
+            {% elif is_guest %}
+            <p class="hint-text"><a href="{{ url_for('login', next=request.path) }}">登录</a>后可参与评分。</p>
+            {% endif %}
+        </div>
+
+        <div class="movie-detail-grid">
+            <article class="movie-detail-panel">
+                <h3>基本信息</h3>
+                <ul class="simple-list">
+                    <li><strong>出品公司：</strong>{{ detail.movie.production_company }}（{{ detail.movie.company_code }}）</li>
+                    <li><strong>电影类别：</strong>{{ detail.movie.genres or "未绑定" }}</li>
+                    <li><strong>导演：</strong>{{ detail.movie.directors or "未绑定" }}</li>
+                </ul>
+            </article>
+            <article class="movie-detail-panel">
+                <h3>情节概要</h3>
+                <p>{{ detail.movie.synopsis or "暂无简介。" }}</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="two-column">
+    <article class="card">
+        <h3>角色表</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>演员</th>
+                        <th>角色</th>
+                        <th>排序</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for role in detail.roles %}
+                    <tr>
+                        <td>{{ role.actor_name }}</td>
+                        <td>{{ role.role_name }}</td>
+                        <td>{{ role.billing_order or "—" }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3">暂无角色数据。</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="card">
+        <h3>旁白信息</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>旁白演员</th>
+                        <th>内容</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for narration in detail.narrations %}
+                    <tr>
+                        <td>{{ narration.sequence_no }}</td>
+                        <td>{{ narration.narrator }}</td>
+                        <td>{{ narration.content }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3">暂无旁白数据。</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+<section class="card" id="reviews-section">
+    <div class="section-header">
+        <div>
+            <h3>观众评论</h3>
+            <p>每用户每部电影仅可发表一条评论。</p>
+        </div>
+    </div>
+
+    {% if is_user %}
+        {% if user_has_review %}
+        <p class="hint-text">您已对该电影发表过评论。</p>
+        {% else %}
+        <form class="review-form" method="post" action="{{ url_for('review_movie', movie_code=detail.movie.movie_code) }}">
+            <label>
+                发表评论
+                <textarea name="content" rows="4" maxlength="2000" required placeholder="分享您的观感..."></textarea>
+            </label>
+            <button class="btn" type="submit">发布</button>
+        </form>
+        {% endif %}
+    {% elif is_guest %}
+    <p class="hint-text"><a href="{{ url_for('login', next=request.path) }}">登录</a>后可发表评论。</p>
+    {% endif %}
+
+    <div class="table-wrap" style="margin-top: 16px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>用户</th>
+                    <th>评论</th>
+                    <th>时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reviews %}
+                <tr>
+                    <td>{{ r.username }}</td>
+                    <td>{{ r.content }}</td>
+                    <td>{{ r.created_at }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">暂无评论。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if review_total > 0 %}
+    <div class="pagination">
+        <span>共 {{ review_total }} 条，每页 20 条，第 {{ review_page }} / {{ review_total_pages }} 页</span>
+        <div class="action-row">
+            {% if review_page > 1 %}
+            <a class="btn btn-secondary" href="{{ url_for('movie_detail', movie_code=detail.movie.movie_code, review_page=review_page - 1) }}#reviews-section">上一页</a>
+            {% endif %}
+            {% if review_page < review_total_pages %}
+            <a class="btn btn-secondary" href="{{ url_for('movie_detail', movie_code=detail.movie.movie_code, review_page=review_page + 1) }}#reviews-section">下一页</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
